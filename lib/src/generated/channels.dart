@@ -8,6 +8,7 @@ import '../infrastructure/connection.dart';
 /// Arbitrary JSON value (Playwright protocol type `json` / `any`).
 typedef JsonValue = Object?;
 typedef SnapshotMode = FrameAriaSnapshotMode;
+typedef EnableRecorderMode = ShowRecorderMode;
 typedef BrowserContextSetHTTPCredentialsHttpCredentials = HttpCredentials;
 typedef PlaywrightNewRequestHttpCredentials = HttpCredentials;
 typedef ElectronLaunchHttpCredentials = HttpCredentials;
@@ -157,14 +158,6 @@ enum ElementState {
 
   final String value;
   const ElementState(this.value);
-}
-
-enum EnableRecorderMode {
-  inspecting('inspecting'),
-  recording('recording');
-
-  final String value;
-  const EnableRecorderMode(this.value);
 }
 
 enum EntryType {
@@ -332,14 +325,6 @@ enum RecorderEvent {
   const RecorderEvent(this.value);
 }
 
-enum RecorderRecorderMode {
-  defaultValue('default'),
-  api('api');
-
-  final String value;
-  const RecorderRecorderMode(this.value);
-}
-
 enum SDKLanguage {
   javascript('javascript'),
   python('python'),
@@ -403,6 +388,14 @@ enum SetRecorderMode {
   const SetRecorderMode(this.value);
 }
 
+enum ShowRecorderMode {
+  inspecting('inspecting'),
+  recording('recording');
+
+  final String value;
+  const ShowRecorderMode(this.value);
+}
+
 enum Site {
   strict('Strict'),
   lax('Lax'),
@@ -454,6 +447,29 @@ enum ZipMode {
 
   final String value;
   const ZipMode(this.value);
+}
+
+class APIRequestContextCookiesResult {
+  final List<NetworkCookie> cookies;
+
+  APIRequestContextCookiesResult({required this.cookies});
+
+  factory APIRequestContextCookiesResult.fromJson(
+    Map<String, dynamic> json, {
+    Connection? connection,
+  }) {
+    return APIRequestContextCookiesResult(
+      cookies:
+          ((json[r'cookies'] as List?)
+              ?.map((e) => NetworkCookie.fromJson(e, connection: connection))
+              .toList()) ??
+          [],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {r'cookies': cookies.map((e) => e.toJson()).toList()};
+  }
 }
 
 class APIRequestContextFetchLogResult {
@@ -2113,7 +2129,7 @@ class BrowserContextSetNetworkInterceptionPatternsItems {
 
 class BrowserContextSetStorageState {
   final List<SetNetworkCookie>? cookies;
-  final List<VirtualCredential>? credentials;
+  final List<SetVirtualCredential>? credentials;
   final List<SetOriginStorage>? origins;
 
   BrowserContextSetStorageState({this.cookies, this.credentials, this.origins});
@@ -2127,7 +2143,7 @@ class BrowserContextSetStorageState {
           ?.map((e) => SetNetworkCookie.fromJson(e, connection: connection))
           .toList(),
       credentials: (json[r'credentials'] as List?)
-          ?.map((e) => VirtualCredential.fromJson(e, connection: connection))
+          ?.map((e) => SetVirtualCredential.fromJson(e, connection: connection))
           .toList(),
       origins: (json[r'origins'] as List?)
           ?.map((e) => SetOriginStorage.fromJson(e, connection: connection))
@@ -2385,7 +2401,7 @@ class BrowserNewContextForReuseResult {
 
 class BrowserNewContextForReuseStorageState {
   final List<SetNetworkCookie>? cookies;
-  final List<VirtualCredential>? credentials;
+  final List<SetVirtualCredential>? credentials;
   final List<SetOriginStorage>? origins;
 
   BrowserNewContextForReuseStorageState({
@@ -2403,7 +2419,7 @@ class BrowserNewContextForReuseStorageState {
           ?.map((e) => SetNetworkCookie.fromJson(e, connection: connection))
           .toList(),
       credentials: (json[r'credentials'] as List?)
-          ?.map((e) => VirtualCredential.fromJson(e, connection: connection))
+          ?.map((e) => SetVirtualCredential.fromJson(e, connection: connection))
           .toList(),
       origins: (json[r'origins'] as List?)
           ?.map((e) => SetOriginStorage.fromJson(e, connection: connection))
@@ -2481,7 +2497,7 @@ class BrowserNewContextResult {
 
 class BrowserNewContextStorageState {
   final List<SetNetworkCookie>? cookies;
-  final List<VirtualCredential>? credentials;
+  final List<SetVirtualCredential>? credentials;
   final List<SetOriginStorage>? origins;
 
   BrowserNewContextStorageState({this.cookies, this.credentials, this.origins});
@@ -2495,7 +2511,7 @@ class BrowserNewContextStorageState {
           ?.map((e) => SetNetworkCookie.fromJson(e, connection: connection))
           .toList(),
       credentials: (json[r'credentials'] as List?)
-          ?.map((e) => VirtualCredential.fromJson(e, connection: connection))
+          ?.map((e) => SetVirtualCredential.fromJson(e, connection: connection))
           .toList(),
       origins: (json[r'origins'] as List?)
           ?.map((e) => SetOriginStorage.fromJson(e, connection: connection))
@@ -2719,7 +2735,7 @@ class CDPSessionSendResult {
 }
 
 class ClientSideCallMetadata {
-  final int id;
+  final String id;
   final List<StackFrame>? stack;
 
   ClientSideCallMetadata({required this.id, this.stack});
@@ -3186,10 +3202,11 @@ class ContextOptionsGeolocation {
 
 class ContextOptionsRecordVideo {
   final String? dir;
+  final int? fps;
   final ContextOptionsRecordVideoShowActions? showActions;
   final ContextOptionsRecordVideoSize? size;
 
-  ContextOptionsRecordVideo({this.dir, this.showActions, this.size});
+  ContextOptionsRecordVideo({this.dir, this.fps, this.showActions, this.size});
 
   factory ContextOptionsRecordVideo.fromJson(
     Map<String, dynamic> json, {
@@ -3197,6 +3214,7 @@ class ContextOptionsRecordVideo {
   }) {
     return ContextOptionsRecordVideo(
       dir: json[r'dir'],
+      fps: json[r'fps'],
       showActions: json[r'showActions'] == null
           ? null
           : ContextOptionsRecordVideoShowActions.fromJson(
@@ -3215,6 +3233,7 @@ class ContextOptionsRecordVideo {
   Map<String, dynamic> toJson() {
     return {
       if (dir != null) r'dir': dir,
+      if (fps != null) r'fps': fps,
       if (showActions != null) r'showActions': showActions?.toJson(),
       if (size != null) r'size': size?.toJson(),
     };
@@ -3841,10 +3860,11 @@ class ElectronLaunchGeolocation {
 
 class ElectronLaunchRecordVideo {
   final String? dir;
+  final int? fps;
   final ElectronLaunchRecordVideoShowActions? showActions;
   final ElectronLaunchRecordVideoSize? size;
 
-  ElectronLaunchRecordVideo({this.dir, this.showActions, this.size});
+  ElectronLaunchRecordVideo({this.dir, this.fps, this.showActions, this.size});
 
   factory ElectronLaunchRecordVideo.fromJson(
     Map<String, dynamic> json, {
@@ -3852,6 +3872,7 @@ class ElectronLaunchRecordVideo {
   }) {
     return ElectronLaunchRecordVideo(
       dir: json[r'dir'],
+      fps: json[r'fps'],
       showActions: json[r'showActions'] == null
           ? null
           : ElectronLaunchRecordVideoShowActions.fromJson(
@@ -3870,6 +3891,7 @@ class ElectronLaunchRecordVideo {
   Map<String, dynamic> toJson() {
     return {
       if (dir != null) r'dir': dir,
+      if (fps != null) r'fps': fps,
       if (showActions != null) r'showActions': showActions?.toJson(),
       if (size != null) r'size': size?.toJson(),
     };
@@ -5178,21 +5200,29 @@ class FrameQuerySelectorResult {
 }
 
 class FrameResolveSelectorResult {
+  final String? locatorCode;
   final String resolvedSelector;
 
-  FrameResolveSelectorResult({required this.resolvedSelector});
+  FrameResolveSelectorResult({
+    this.locatorCode,
+    required this.resolvedSelector,
+  });
 
   factory FrameResolveSelectorResult.fromJson(
     Map<String, dynamic> json, {
     Connection? connection,
   }) {
     return FrameResolveSelectorResult(
+      locatorCode: json[r'locatorCode'],
       resolvedSelector: (json[r'resolvedSelector'])!,
     );
   }
 
   Map<String, dynamic> toJson() {
-    return {r'resolvedSelector': resolvedSelector};
+    return {
+      if (locatorCode != null) r'locatorCode': locatorCode,
+      r'resolvedSelector': resolvedSelector,
+    };
   }
 }
 
@@ -5357,6 +5387,126 @@ class FrameWaitForSelectorResult {
   Map<String, dynamic> toJson() {
     return {
       if (element != null) r'element': {'guid': element?.guid},
+    };
+  }
+}
+
+class FrameWebmcpCallToolResult {
+  final SerializedValue result;
+
+  FrameWebmcpCallToolResult({required this.result});
+
+  factory FrameWebmcpCallToolResult.fromJson(
+    Map<String, dynamic> json, {
+    Connection? connection,
+  }) {
+    return FrameWebmcpCallToolResult(
+      result: (json[r'result'] == null
+          ? null
+          : SerializedValue.fromJson(json[r'result'], connection: connection))!,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {r'result': result.toJson()};
+  }
+}
+
+class FrameWebmcpToolsResult {
+  final List<FrameWebmcpToolsResultToolsItems> tools;
+
+  FrameWebmcpToolsResult({required this.tools});
+
+  factory FrameWebmcpToolsResult.fromJson(
+    Map<String, dynamic> json, {
+    Connection? connection,
+  }) {
+    return FrameWebmcpToolsResult(
+      tools:
+          ((json[r'tools'] as List?)
+              ?.map(
+                (e) => FrameWebmcpToolsResultToolsItems.fromJson(
+                  e,
+                  connection: connection,
+                ),
+              )
+              .toList()) ??
+          [],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {r'tools': tools.map((e) => e.toJson()).toList()};
+  }
+}
+
+class FrameWebmcpToolsResultToolsItems {
+  final FrameWebmcpToolsResultToolsItemsAnnotations? annotations;
+  final String description;
+  final JsonValue inputSchema;
+  final String name;
+
+  FrameWebmcpToolsResultToolsItems({
+    this.annotations,
+    required this.description,
+    this.inputSchema,
+    required this.name,
+  });
+
+  factory FrameWebmcpToolsResultToolsItems.fromJson(
+    Map<String, dynamic> json, {
+    Connection? connection,
+  }) {
+    return FrameWebmcpToolsResultToolsItems(
+      annotations: json[r'annotations'] == null
+          ? null
+          : FrameWebmcpToolsResultToolsItemsAnnotations.fromJson(
+              json[r'annotations'],
+              connection: connection,
+            ),
+      description: (json[r'description'])!,
+      inputSchema: json[r'inputSchema'],
+      name: (json[r'name'])!,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      if (annotations != null) r'annotations': annotations?.toJson(),
+      r'description': description,
+      if (inputSchema != null) r'inputSchema': inputSchema,
+      r'name': name,
+    };
+  }
+}
+
+class FrameWebmcpToolsResultToolsItemsAnnotations {
+  final bool? consequential;
+  final bool? readOnly;
+  final bool? untrustedContent;
+
+  FrameWebmcpToolsResultToolsItemsAnnotations({
+    this.consequential,
+    this.readOnly,
+    this.untrustedContent,
+  });
+
+  factory FrameWebmcpToolsResultToolsItemsAnnotations.fromJson(
+    Map<String, dynamic> json, {
+    Connection? connection,
+  }) {
+    return FrameWebmcpToolsResultToolsItemsAnnotations(
+      consequential: json[r'consequential'],
+      readOnly: json[r'readOnly'],
+      untrustedContent: json[r'untrustedContent'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      if (consequential != null) r'consequential': consequential,
+      if (readOnly != null) r'readOnly': readOnly,
+      if (untrustedContent != null) r'untrustedContent': untrustedContent,
     };
   }
 }
@@ -5917,6 +6067,25 @@ class LaunchOptionsProxy {
   }
 }
 
+class LocalUtilsAsLocatorDescriptionResult {
+  final String description;
+
+  LocalUtilsAsLocatorDescriptionResult({required this.description});
+
+  factory LocalUtilsAsLocatorDescriptionResult.fromJson(
+    Map<String, dynamic> json, {
+    Connection? connection,
+  }) {
+    return LocalUtilsAsLocatorDescriptionResult(
+      description: (json[r'description'])!,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {r'description': description};
+  }
+}
+
 class LocalUtilsConnectResult {
   final List<NameValue> headers;
   final JsonPipeBase pipe;
@@ -6223,17 +6392,10 @@ class LocalUtilsTracingStartedResult {
 class Metadata {
   final bool? internal;
   final MetadataLocation? location;
-  final String? stepId;
   final double? timeout;
   final String? title;
 
-  Metadata({
-    this.internal,
-    this.location,
-    this.stepId,
-    this.timeout,
-    this.title,
-  });
+  Metadata({this.internal, this.location, this.timeout, this.title});
 
   factory Metadata.fromJson(
     Map<String, dynamic> json, {
@@ -6247,7 +6409,6 @@ class Metadata {
               json[r'location'],
               connection: connection,
             ),
-      stepId: json[r'stepId'],
       timeout: (json[r'timeout'] as num?)?.toDouble(),
       title: json[r'title'],
     );
@@ -6257,7 +6418,6 @@ class Metadata {
     return {
       if (internal != null) r'internal': internal,
       if (location != null) r'location': location?.toJson(),
-      if (stepId != null) r'stepId': stepId,
       if (timeout != null) r'timeout': timeout,
       if (title != null) r'title': title,
     };
@@ -8886,17 +9046,62 @@ class SetOriginStorage {
   }
 }
 
+class SetVirtualCredential {
+  final String id;
+  final String privateKey;
+  final String publicKey;
+  final String rpId;
+  final int? signCount;
+  final String userHandle;
+
+  SetVirtualCredential({
+    required this.id,
+    required this.privateKey,
+    required this.publicKey,
+    required this.rpId,
+    this.signCount,
+    required this.userHandle,
+  });
+
+  factory SetVirtualCredential.fromJson(
+    Map<String, dynamic> json, {
+    Connection? connection,
+  }) {
+    return SetVirtualCredential(
+      id: (json[r'id'])!,
+      privateKey: (json[r'privateKey'])!,
+      publicKey: (json[r'publicKey'])!,
+      rpId: (json[r'rpId'])!,
+      signCount: json[r'signCount'],
+      userHandle: (json[r'userHandle'])!,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      r'id': id,
+      r'privateKey': privateKey,
+      r'publicKey': publicKey,
+      r'rpId': rpId,
+      if (signCount != null) r'signCount': signCount,
+      r'userHandle': userHandle,
+    };
+  }
+}
+
 class ShowActionsOptions {
   final Cursor? cursor;
   final double? duration;
   final int? fontSize;
   final Position? position;
+  final ShowActionsOptionsStyle? style;
 
   ShowActionsOptions({
     this.cursor,
     this.duration,
     this.fontSize,
     this.position,
+    this.style,
   });
 
   factory ShowActionsOptions.fromJson(
@@ -8912,6 +9117,12 @@ class ShowActionsOptions {
       position: json[r'position'] == null
           ? null
           : Position.values.firstWhere((e) => e.value == json[r'position']),
+      style: json[r'style'] == null
+          ? null
+          : ShowActionsOptionsStyle.fromJson(
+              json[r'style'],
+              connection: connection,
+            ),
     );
   }
 
@@ -8921,6 +9132,34 @@ class ShowActionsOptions {
       if (duration != null) r'duration': duration,
       if (fontSize != null) r'fontSize': fontSize,
       if (position != null) r'position': position?.value,
+      if (style != null) r'style': style?.toJson(),
+    };
+  }
+}
+
+class ShowActionsOptionsStyle {
+  final String? highlight;
+  final String? point;
+  final String? title;
+
+  ShowActionsOptionsStyle({this.highlight, this.point, this.title});
+
+  factory ShowActionsOptionsStyle.fromJson(
+    Map<String, dynamic> json, {
+    Connection? connection,
+  }) {
+    return ShowActionsOptionsStyle(
+      highlight: json[r'highlight'],
+      point: json[r'point'],
+      title: json[r'title'],
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      if (highlight != null) r'highlight': highlight,
+      if (point != null) r'point': point,
+      if (title != null) r'title': title,
     };
   }
 }
@@ -9215,6 +9454,7 @@ class VirtualCredential {
   final String privateKey;
   final String publicKey;
   final String rpId;
+  final int signCount;
   final String userHandle;
 
   VirtualCredential({
@@ -9222,6 +9462,7 @@ class VirtualCredential {
     required this.privateKey,
     required this.publicKey,
     required this.rpId,
+    required this.signCount,
     required this.userHandle,
   });
 
@@ -9234,6 +9475,7 @@ class VirtualCredential {
       privateKey: (json[r'privateKey'])!,
       publicKey: (json[r'publicKey'])!,
       rpId: (json[r'rpId'])!,
+      signCount: (json[r'signCount'])!,
       userHandle: (json[r'userHandle'])!,
     );
   }
@@ -9244,6 +9486,7 @@ class VirtualCredential {
       r'privateKey': privateKey,
       r'publicKey': publicKey,
       r'rpId': rpId,
+      r'signCount': signCount,
       r'userHandle': userHandle,
     };
   }
@@ -9598,6 +9841,75 @@ abstract class APIRequestContextBase extends ChannelOwner {
 
 class APIRequestContextChannel extends Channel {
   APIRequestContextChannel(super.owner);
+
+  /// Add cookies
+  Future<void> addCookies({
+    required List<SetNetworkCookie> cookies,
+    double? timeout,
+  }) async {
+    final payload = <String, dynamic>{};
+    payload['cookies'] = cookies;
+    if (timeout != null) payload['timeout'] = timeout;
+    final response = await owner.connection.sendMessageToServer(
+      owner.guid,
+      'addCookies',
+      payload,
+    );
+    return;
+  }
+
+  /// Clear cookies
+  Future<void> clearCookies({
+    String? domain,
+    String? domainRegexFlags,
+    String? domainRegexSource,
+    String? name,
+    String? nameRegexFlags,
+    String? nameRegexSource,
+    String? path,
+    String? pathRegexFlags,
+    String? pathRegexSource,
+    double? timeout,
+  }) async {
+    final payload = <String, dynamic>{};
+    if (domain != null) payload['domain'] = domain;
+    if (domainRegexFlags != null)
+      payload['domainRegexFlags'] = domainRegexFlags;
+    if (domainRegexSource != null)
+      payload['domainRegexSource'] = domainRegexSource;
+    if (name != null) payload['name'] = name;
+    if (nameRegexFlags != null) payload['nameRegexFlags'] = nameRegexFlags;
+    if (nameRegexSource != null) payload['nameRegexSource'] = nameRegexSource;
+    if (path != null) payload['path'] = path;
+    if (pathRegexFlags != null) payload['pathRegexFlags'] = pathRegexFlags;
+    if (pathRegexSource != null) payload['pathRegexSource'] = pathRegexSource;
+    if (timeout != null) payload['timeout'] = timeout;
+    final response = await owner.connection.sendMessageToServer(
+      owner.guid,
+      'clearCookies',
+      payload,
+    );
+    return;
+  }
+
+  /// Get cookies
+  Future<APIRequestContextCookiesResult> cookies({
+    double? timeout,
+    required List<String> urls,
+  }) async {
+    final payload = <String, dynamic>{};
+    if (timeout != null) payload['timeout'] = timeout;
+    payload['urls'] = urls;
+    final response = await owner.connection.sendMessageToServer(
+      owner.guid,
+      'cookies',
+      payload,
+    );
+    return APIRequestContextCookiesResult.fromJson(
+      response,
+      connection: owner.connection,
+    );
+  }
 
   Future<void> dispose({String? reason}) async {
     final payload = <String, dynamic>{};
@@ -10903,6 +11215,7 @@ class BrowserContextChannel extends Channel {
     String? privateKey,
     String? publicKey,
     required String rpId,
+    int? signCount,
     double? timeout,
     String? userHandle,
   }) async {
@@ -10911,6 +11224,7 @@ class BrowserContextChannel extends Channel {
     if (privateKey != null) payload['privateKey'] = privateKey;
     if (publicKey != null) payload['publicKey'] = publicKey;
     payload['rpId'] = rpId;
+    if (signCount != null) payload['signCount'] = signCount;
     if (timeout != null) payload['timeout'] = timeout;
     if (userHandle != null) payload['userHandle'] = userHandle;
     final response = await owner.connection.sendMessageToServer(
@@ -10965,57 +11279,6 @@ class BrowserContextChannel extends Channel {
     final response = await owner.connection.sendMessageToServer(
       owner.guid,
       'credentialsInstall',
-      payload,
-    );
-    return;
-  }
-
-  Future<void> disableRecorder({double? timeout}) async {
-    final payload = <String, dynamic>{};
-    if (timeout != null) payload['timeout'] = timeout;
-    final response = await owner.connection.sendMessageToServer(
-      owner.guid,
-      'disableRecorder',
-      payload,
-    );
-    return;
-  }
-
-  Future<void> enableRecorder({
-    JsonValue contextOptions,
-    String? device,
-    bool? handleSIGINT,
-    String? language,
-    JsonValue launchOptions,
-    EnableRecorderMode? mode,
-    bool? omitCallTracking,
-    String? outputFile,
-    bool? pauseOnNextStatement,
-    RecorderRecorderMode? recorderMode,
-    String? saveStorage,
-    String? testIdAttributeName,
-    double? timeout,
-  }) async {
-    final payload = <String, dynamic>{};
-    if (contextOptions != null) payload['contextOptions'] = contextOptions;
-    if (device != null) payload['device'] = device;
-    if (handleSIGINT != null) payload['handleSIGINT'] = handleSIGINT;
-    if (language != null) payload['language'] = language;
-    if (launchOptions != null) payload['launchOptions'] = launchOptions;
-    if (mode != null) payload['mode'] = mode?.value;
-    if (omitCallTracking != null)
-      payload['omitCallTracking'] = omitCallTracking;
-    if (outputFile != null) payload['outputFile'] = outputFile;
-    if (pauseOnNextStatement != null)
-      payload['pauseOnNextStatement'] = pauseOnNextStatement;
-    if (recorderMode != null) payload['recorderMode'] = recorderMode?.value;
-    if (saveStorage != null) payload['saveStorage'] = saveStorage;
-    if (testIdAttributeName != null)
-      payload['testIdAttributeName'] = testIdAttributeName;
-    if (timeout != null) payload['timeout'] = timeout;
-    final response = await owner.connection.sendMessageToServer(
-      owner.guid,
-      'enableRecorder',
       payload,
     );
     return;
@@ -11253,6 +11516,67 @@ class BrowserContextChannel extends Channel {
     final response = await owner.connection.sendMessageToServer(
       owner.guid,
       'setWebSocketInterceptionPatterns',
+      payload,
+    );
+    return;
+  }
+
+  Future<void> showRecorder({
+    JsonValue contextOptions,
+    String? device,
+    bool? handleSIGINT,
+    String? language,
+    JsonValue launchOptions,
+    ShowRecorderMode? mode,
+    bool? omitCallTracking,
+    String? outputFile,
+    bool? pauseOnNextStatement,
+    String? saveStorage,
+    String? testIdAttributeName,
+    double? timeout,
+  }) async {
+    final payload = <String, dynamic>{};
+    if (contextOptions != null) payload['contextOptions'] = contextOptions;
+    if (device != null) payload['device'] = device;
+    if (handleSIGINT != null) payload['handleSIGINT'] = handleSIGINT;
+    if (language != null) payload['language'] = language;
+    if (launchOptions != null) payload['launchOptions'] = launchOptions;
+    if (mode != null) payload['mode'] = mode?.value;
+    if (omitCallTracking != null)
+      payload['omitCallTracking'] = omitCallTracking;
+    if (outputFile != null) payload['outputFile'] = outputFile;
+    if (pauseOnNextStatement != null)
+      payload['pauseOnNextStatement'] = pauseOnNextStatement;
+    if (saveStorage != null) payload['saveStorage'] = saveStorage;
+    if (testIdAttributeName != null)
+      payload['testIdAttributeName'] = testIdAttributeName;
+    if (timeout != null) payload['timeout'] = timeout;
+    final response = await owner.connection.sendMessageToServer(
+      owner.guid,
+      'showRecorder',
+      payload,
+    );
+    return;
+  }
+
+  Future<void> startRecording({String? language, double? timeout}) async {
+    final payload = <String, dynamic>{};
+    if (language != null) payload['language'] = language;
+    if (timeout != null) payload['timeout'] = timeout;
+    final response = await owner.connection.sendMessageToServer(
+      owner.guid,
+      'startRecording',
+      payload,
+    );
+    return;
+  }
+
+  Future<void> stopRecording({double? timeout}) async {
+    final payload = <String, dynamic>{};
+    if (timeout != null) payload['timeout'] = timeout;
+    final response = await owner.connection.sendMessageToServer(
+      owner.guid,
+      'stopRecording',
       payload,
     );
     return;
@@ -12805,8 +13129,12 @@ class FrameChannel extends Channel {
   }
 
   /// Get content
-  Future<FrameContentResult> content({double? timeout}) async {
+  Future<FrameContentResult> content({
+    bool? includeShadow,
+    double? timeout,
+  }) async {
     final payload = <String, dynamic>{};
+    if (includeShadow != null) payload['includeShadow'] = includeShadow;
     if (timeout != null) payload['timeout'] = timeout;
     final response = await owner.connection.sendMessageToServer(
       owner.guid,
@@ -13493,10 +13821,12 @@ class FrameChannel extends Channel {
   }
 
   Future<FrameResolveSelectorResult> resolveSelector({
+    SDKLanguage? sdkLanguage,
     required Pattern selector,
     double? timeout,
   }) async {
     final payload = <String, dynamic>{};
+    if (sdkLanguage != null) payload['sdkLanguage'] = sdkLanguage?.value;
     payload['selector'] = selector.toString();
     if (timeout != null) payload['timeout'] = timeout;
     final response = await owner.connection.sendMessageToServer(
@@ -13762,6 +14092,42 @@ class FrameChannel extends Channel {
     );
     return;
   }
+
+  /// Call WebMCP tool
+  Future<FrameWebmcpCallToolResult> webmcpCallTool({
+    required SerializedArgument input,
+    required String name,
+    double? timeout,
+  }) async {
+    final payload = <String, dynamic>{};
+    payload['input'] = input.toJson();
+    payload['name'] = name;
+    if (timeout != null) payload['timeout'] = timeout;
+    final response = await owner.connection.sendMessageToServer(
+      owner.guid,
+      'webmcpCallTool',
+      payload,
+    );
+    return FrameWebmcpCallToolResult.fromJson(
+      response,
+      connection: owner.connection,
+    );
+  }
+
+  /// List WebMCP tools
+  Future<FrameWebmcpToolsResult> webmcpTools({double? timeout}) async {
+    final payload = <String, dynamic>{};
+    if (timeout != null) payload['timeout'] = timeout;
+    final response = await owner.connection.sendMessageToServer(
+      owner.guid,
+      'webmcpTools',
+      payload,
+    );
+    return FrameWebmcpToolsResult.fromJson(
+      response,
+      connection: owner.connection,
+    );
+  }
 }
 
 abstract class JSHandleBase extends ChannelOwner {
@@ -13956,6 +14322,26 @@ class LocalUtilsChannel extends Channel {
       payload,
     );
     return;
+  }
+
+  Future<LocalUtilsAsLocatorDescriptionResult> asLocatorDescription({
+    required SDKLanguage sdkLanguage,
+    required Pattern selector,
+    double? timeout,
+  }) async {
+    final payload = <String, dynamic>{};
+    payload['sdkLanguage'] = sdkLanguage.value;
+    payload['selector'] = selector.toString();
+    if (timeout != null) payload['timeout'] = timeout;
+    final response = await owner.connection.sendMessageToServer(
+      owner.guid,
+      'asLocatorDescription',
+      payload,
+    );
+    return LocalUtilsAsLocatorDescriptionResult.fromJson(
+      response,
+      connection: owner.connection,
+    );
   }
 
   Future<LocalUtilsConnectResult> connect({
@@ -14855,6 +15241,7 @@ class PageChannel extends Channel {
 
   /// Start screencast
   Future<PageScreencastStartResult> screencastStart({
+    int? fps,
     int? quality,
     bool? record,
     bool? sendFrames,
@@ -14862,6 +15249,7 @@ class PageChannel extends Channel {
     double? timeout,
   }) async {
     final payload = <String, dynamic>{};
+    if (fps != null) payload['fps'] = fps;
     if (quality != null) payload['quality'] = quality;
     if (record != null) payload['record'] = record;
     if (sendFrames != null) payload['sendFrames'] = sendFrames;
@@ -15762,6 +16150,7 @@ class TracingChannel extends Channel {
 
   /// Start tracing
   Future<void> tracingStart({
+    bool? coverage,
     bool? live,
     String? name,
     bool? screencast,
@@ -15771,6 +16160,7 @@ class TracingChannel extends Channel {
     double? timeout,
   }) async {
     final payload = <String, dynamic>{};
+    if (coverage != null) payload['coverage'] = coverage;
     if (live != null) payload['live'] = live;
     if (name != null) payload['name'] = name;
     if (screencast != null) payload['screencast'] = screencast;

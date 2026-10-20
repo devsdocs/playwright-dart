@@ -606,6 +606,27 @@ abstract interface class APIRequestContext {
   ///
   ///       - `value` String
   Future<APIRequestContextStorageStateResult> storageState({bool? indexedDB});
+
+  /// Adds cookies into this request context.
+  Future<void> addCookies(List<SetNetworkCookie> cookies, {double? timeout});
+
+  /// Removes cookies from this request context. Currently removes all cookies if no options are specified.
+  Future<void> clearCookies({
+    String? name,
+    String? domain,
+    String? path,
+    String? nameRegexSource,
+    String? nameRegexFlags,
+    String? domainRegexSource,
+    String? domainRegexFlags,
+    String? pathRegexSource,
+    String? pathRegexFlags,
+    double? timeout,
+  });
+
+  /// Returns cookies from this request context. If no URLs are specified, this method returns all cookies. If URLs are specified, only cookies that affect those URLs are returned.
+  Future<List<NetworkCookie>> cookies({List<String>? urls, double? timeout});
+
   Future<APIRequestContextFetchResponseBodyResult> fetchResponseBody({
     required String fetchUid,
   });
@@ -779,6 +800,50 @@ class APIRequestContextImpl extends APIRequestContextBase
   }) async {
     final result = await channel.storageState(indexedDB: indexedDB);
     return result;
+  }
+
+  @override
+  Future<void> addCookies(
+    List<SetNetworkCookie> cookies, {
+    double? timeout,
+  }) async {
+    await channel.addCookies(cookies: cookies, timeout: timeout);
+  }
+
+  @override
+  Future<void> clearCookies({
+    String? name,
+    String? domain,
+    String? path,
+    String? nameRegexSource,
+    String? nameRegexFlags,
+    String? domainRegexSource,
+    String? domainRegexFlags,
+    String? pathRegexSource,
+    String? pathRegexFlags,
+    double? timeout,
+  }) async {
+    await channel.clearCookies(
+      name: name,
+      domain: domain,
+      path: path,
+      nameRegexSource: nameRegexSource,
+      nameRegexFlags: nameRegexFlags,
+      domainRegexSource: domainRegexSource,
+      domainRegexFlags: domainRegexFlags,
+      pathRegexSource: pathRegexSource,
+      pathRegexFlags: pathRegexFlags,
+      timeout: timeout,
+    );
+  }
+
+  @override
+  Future<List<NetworkCookie>> cookies({
+    List<String>? urls,
+    double? timeout,
+  }) async {
+    final result = await channel.cookies(urls: urls ?? [], timeout: timeout);
+    return result.cookies;
   }
 
   @override

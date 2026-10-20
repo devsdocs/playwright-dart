@@ -7,7 +7,7 @@
 
 A Dart port of [Playwright](https://playwright.dev) — browser automation for Chromium, Firefox, and WebKit.
 
-This is an actively developed port that covers the core Playwright surface area used in most real-world automation and testing workflows. It targets Playwright protocol v1.63.0 and keeps up with the upstream API as development continues.
+This is an actively developed port that covers the core Playwright surface area used in most real-world automation and testing workflows. It targets Playwright protocol v1.64.1 and keeps up with the upstream API as development continues.
 
 ## Features
 
@@ -68,7 +68,7 @@ Or by manually installing the packages via `apt-get` as indicated in the error m
 
 ```yaml
 dependencies:
-  playwright_dart: ^3.13.0
+  playwright_dart: ^3.14.0
 ```
 
 ## Quick Start
@@ -321,7 +321,7 @@ void main() async {
 | **Debugging** | `Debugger`, `DebugController`, `BindingCall`, `EventTarget` |
 | **Platform** | `Android`, `AndroidDevice`, `Electron`, `ElectronApplication` |
 
-**35 wrapper classes** • **317 channel methods**
+**35 wrapper classes** • **326 channel methods**
 
 ## Contributing
 

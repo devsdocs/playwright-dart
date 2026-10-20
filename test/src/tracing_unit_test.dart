@@ -65,6 +65,7 @@ void main() {
         name: 'my-trace',
         snapshots: true,
         screenshots: true,
+        coverage: true,
         live: false,
       );
 
@@ -72,8 +73,11 @@ void main() {
         (m) => m['method'] == 'tracingStart',
       );
       expect(msg['params']['name'], equals('my-trace'));
-      expect(msg['params']['snapshots'], isTrue);
-      expect(msg['params']['screenshots'], isTrue);
+      expect(msg['params']['snapshotDom'], isTrue);
+      expect(msg['params']['snapshotAria'], isTrue);
+      expect(msg['params']['snapshotScreen'], isTrue);
+      expect(msg['params']['screencast'], isTrue);
+      expect(msg['params']['coverage'], isTrue);
       expect(msg['params']['live'], isFalse);
     });
 

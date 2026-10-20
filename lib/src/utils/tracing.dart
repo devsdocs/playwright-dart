@@ -52,6 +52,7 @@ abstract interface class Tracing {
     bool? snapshotAria,
     bool? snapshotScreen,
     bool? screencast,
+    bool? coverage,
     bool? live,
   });
 
@@ -177,6 +178,7 @@ abstract interface class Tracing {
     String? name,
     bool? snapshots,
     bool? screenshots,
+    bool? coverage,
     bool? live,
   });
   Future<void> tracingStartChunk({String? name, String? title});
@@ -209,6 +211,7 @@ class TracingImpl extends TracingBase implements Tracing {
     bool? snapshotAria,
     bool? snapshotScreen,
     bool? screencast,
+    bool? coverage,
     bool? live,
   }) async {
     await channel.tracingStart(
@@ -217,6 +220,7 @@ class TracingImpl extends TracingBase implements Tracing {
       snapshotAria: snapshotAria ?? snapshots,
       snapshotScreen: snapshotScreen ?? (snapshots ?? screenshots),
       screencast: screencast ?? screenshots,
+      coverage: coverage,
       live: live,
     );
   }
@@ -259,11 +263,13 @@ class TracingImpl extends TracingBase implements Tracing {
     String? name,
     bool? snapshots,
     bool? screenshots,
+    bool? coverage,
     bool? live,
   }) => start(
     name: name,
     snapshots: snapshots,
     screenshots: screenshots,
+    coverage: coverage,
     live: live,
   );
   @override

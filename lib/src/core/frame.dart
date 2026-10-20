@@ -1735,7 +1735,7 @@ abstract interface class Frame {
   ///
   /// **Returns**
   /// - Future&lt;String&gt;
-  Future<String> content();
+  Future<String> content({bool? includeShadow, double? timeout});
 
   /// This method internally calls [document.write()], inheriting all its specific characteristics and behaviors.
   ///
@@ -2461,7 +2461,17 @@ abstract interface class Frame {
     List<WritableStreamBase>? streams,
   });
 
-  Future<FrameResolveSelectorResult> resolveSelector(String selector);
+  Future<FrameResolveSelectorResult> resolveSelector(
+    String selector, {
+    SDKLanguage? sdkLanguage,
+    double? timeout,
+  });
+
+  /// Lists WebMCP tools available in the frame.
+  Future<FrameWebmcpToolsResult> webmcpTools({double? timeout});
+
+  /// Calls a WebMCP tool in the frame.
+  Future<T> webmcpCallTool<T>(String name, {Object? input, double? timeout});
 
   Future<FrameAriaSnapshotResult> ariaSnapshot(
     String selector, {
@@ -3459,8 +3469,11 @@ class FrameImpl extends FrameBase implements Frame {
   }
 
   @override
-  Future<String> content() async {
-    final result = await channel.content();
+  Future<String> content({bool? includeShadow, double? timeout}) async {
+    final result = await channel.content(
+      includeShadow: includeShadow,
+      timeout: timeout,
+    );
 
     return result.value;
   }
@@ -3831,8 +3844,38 @@ class FrameImpl extends FrameBase implements Frame {
   }
 
   @override
-  Future<FrameResolveSelectorResult> resolveSelector(String selector) async {
-    return await channel.resolveSelector(selector: selector);
+  Future<FrameResolveSelectorResult> resolveSelector(
+    String selector, {
+    SDKLanguage? sdkLanguage,
+    double? timeout,
+  }) async {
+    return await channel.resolveSelector(
+      selector: selector,
+      sdkLanguage: sdkLanguage,
+      timeout: timeout,
+    );
+  }
+
+  @override
+  Future<FrameWebmcpToolsResult> webmcpTools({double? timeout}) async {
+    return await channel.webmcpTools(timeout: timeout);
+  }
+
+  @override
+  Future<T> webmcpCallTool<T>(
+    String name, {
+    Object? input,
+    double? timeout,
+  }) async {
+    final serializedInput = input is SerializedArgument
+        ? input
+        : serializeArgument(input);
+    final result = await channel.webmcpCallTool(
+      name: name,
+      input: serializedInput,
+      timeout: timeout,
+    );
+    return castEvaluateResult<T>(parseSerializedValue(result.result));
   }
 
   @override

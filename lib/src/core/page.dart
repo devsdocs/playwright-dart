@@ -2482,7 +2482,7 @@ abstract interface class Page {
   ///
   /// **Returns**
   /// - Future&lt;String&gt;
-  Future<String> content();
+  Future<String> content({bool? includeShadow, double? timeout});
 
   /// This method internally calls [document.write()], inheriting all its specific characteristics and behaviors.
   ///
@@ -3747,10 +3747,18 @@ abstract interface class Page {
 
     int? quality,
 
+    int? fps,
+
     bool? sendFrames,
 
     bool? record,
   });
+
+  /// Lists WebMCP tools available in the main frame.
+  Future<FrameWebmcpToolsResult> webmcpTools({double? timeout});
+
+  /// Calls a WebMCP tool in the main frame.
+  Future<T> webmcpCallTool<T>(String name, {Object? input, double? timeout});
 
   /// Stops screencasting the page.
   Future<void> screencastStop();
@@ -3903,10 +3911,7 @@ abstract interface class Page {
   Future<void> screencastHideActions();
 
   /// Acknowledges receiving a screencast frame.
-  Future<void> screencastFrameAck({
-    required int frameId,
-    double? timeout,
-  });
+  Future<void> screencastFrameAck({required int frameId, double? timeout});
 
   Future<void> updateSubscription({
     required PageUpdateSubscriptionEvent event,
@@ -4994,8 +4999,8 @@ class PageImpl extends PageBase implements Page {
   }
 
   @override
-  Future<String> content() {
-    return mainFrame.content();
+  Future<String> content({bool? includeShadow, double? timeout}) {
+    return mainFrame.content(includeShadow: includeShadow, timeout: timeout);
   }
 
   @override
@@ -5540,6 +5545,8 @@ class PageImpl extends PageBase implements Page {
 
     int? quality,
 
+    int? fps,
+
     bool? sendFrames,
 
     bool? record,
@@ -5549,10 +5556,22 @@ class PageImpl extends PageBase implements Page {
 
       quality: quality,
 
+      fps: fps,
+
       sendFrames: sendFrames,
 
       record: record,
     );
+  }
+
+  @override
+  Future<FrameWebmcpToolsResult> webmcpTools({double? timeout}) {
+    return mainFrame.webmcpTools(timeout: timeout);
+  }
+
+  @override
+  Future<T> webmcpCallTool<T>(String name, {Object? input, double? timeout}) {
+    return mainFrame.webmcpCallTool<T>(name, input: input, timeout: timeout);
   }
 
   @override
@@ -5750,10 +5769,7 @@ class PageImpl extends PageBase implements Page {
     required int frameId,
     double? timeout,
   }) async {
-    await channel.screencastFrameAck(
-      frameId: frameId,
-      timeout: timeout,
-    );
+    await channel.screencastFrameAck(frameId: frameId, timeout: timeout);
   }
 
   // --- Subscription ---

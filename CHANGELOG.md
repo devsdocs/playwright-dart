@@ -1,3 +1,15 @@
+## 3.14.0
+
+- **Breaking**: Updated Playwright protocol from v1.63.0 to v1.64.1, including updated commands, parameters, and generated types (`SetVirtualCredential`, `ShowRecorderMode`, `ClientSideCallMetadata.id` as `String`).
+- **Feature**: Added `addCookies()`, `clearCookies()`, and `cookies()` to `APIRequestContext` for direct cookie management on API request contexts.
+- **Feature**: Added WebMCP support (`webmcpTools()` and `webmcpCallTool<T>()`) to `Frame` and `Page`.
+- **Feature**: Added `includeShadow` parameter to `Frame.content()` and `Page.content()` to include shadow DOM contents in serialized HTML.
+- **Feature**: Added `fps` parameter to `Page.screencastStart()`, `ContextOptions` (`recordVideo`), and `Electron.launch()` (`recordVideo`).
+- **Feature**: Added `coverage` parameter to `Tracing.start()` and `Tracing.tracingStart()`.
+- **Feature**: Added `showRecorder()`, `startRecording()`, and `stopRecording()` to `BrowserContext` (retaining `enableRecorder()` and `disableRecorder()` as backward-compatible aliases) and `signCount` support to `addVirtualCredential()` / `credentialsCreate()`.
+- **Feature**: Added `asLocatorDescription()` to `LocalUtils` and `sdkLanguage` parameter to `Frame.resolveSelector()`.
+- **Compatibility**: Added backward-compatible `EnableRecorderMode` typedef aliasing `ShowRecorderMode`, and updated `fallbackPlaywrightVersion` to `1.64.1`.
+
 ## 3.13.0
 
 - **Breaking**: Updated Playwright protocol from v1.62.0 to v1.63.0, including updated commands, parameters, and generated types.

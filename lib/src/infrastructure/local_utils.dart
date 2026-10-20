@@ -41,6 +41,11 @@ abstract interface class LocalUtils {
     String? baseURL,
     bool? webSocketUrl,
   });
+  Future<String> asLocatorDescription(
+    Pattern selector,
+    SDKLanguage sdkLanguage, {
+    double? timeout,
+  });
 }
 
 class LocalUtilsImpl extends LocalUtilsBase implements LocalUtils {
@@ -171,5 +176,19 @@ class LocalUtilsImpl extends LocalUtilsBase implements LocalUtils {
       webSocketUrl: webSocketUrl,
     );
     return result.regex;
+  }
+
+  @override
+  Future<String> asLocatorDescription(
+    Pattern selector,
+    SDKLanguage sdkLanguage, {
+    double? timeout,
+  }) async {
+    final result = await channel.asLocatorDescription(
+      selector: selector,
+      sdkLanguage: sdkLanguage,
+      timeout: timeout,
+    );
+    return result.description;
   }
 }

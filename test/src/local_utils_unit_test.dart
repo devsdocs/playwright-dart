@@ -265,7 +265,7 @@ void main() {
 
     test('addStackToTracingNoReply sends message', () async {
       final lu = testConn.getObject('LocalUtils_1') as LocalUtilsImpl;
-      final callData = ClientSideCallMetadata(id: 42);
+      final callData = ClientSideCallMetadata(id: '42');
       await lu.addStackToTracingNoReply(callData);
 
       expect(

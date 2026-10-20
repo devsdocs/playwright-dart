@@ -502,9 +502,7 @@ abstract interface class BrowserContext {
   /// [all available image tags]: https://mcr.microsoft.com/en-us/product/playwright/about "all available image tags"
   /// [Microsoft Artifact Registry]: https://mcr.microsoft.com/en-us/product/playwright/about "Microsoft Artifact Registry"
   /// [Dockerfile.noble]: https://github.com/microsoft/playwright/blob/main/utils/docker/Dockerfile.noble "Dockerfile.noble"
-  Future<void> setHTTPCredentials(
-    HttpCredentials? httpCredentials,
-  );
+  Future<void> setHTTPCredentials(HttpCredentials? httpCredentials);
 
   /// **Usage**
   ///
@@ -929,6 +927,8 @@ abstract interface class BrowserContext {
 
     required String rpId,
 
+    int? signCount,
+
     String? userHandle,
   });
 
@@ -958,6 +958,8 @@ abstract interface class BrowserContext {
     String? publicKey,
 
     required String rpId,
+
+    int? signCount,
 
     String? userHandle,
   });
@@ -997,13 +999,35 @@ abstract interface class BrowserContext {
     List<BrowserContextSetWebSocketInterceptionPatternsItems> patterns,
   );
 
-  /// Enables the recorder.
+  /// Shows the recorder window.
+  Future<void> showRecorder({
+    String? language,
+    ShowRecorderMode? mode,
+    bool? pauseOnNextStatement,
+    String? testIdAttributeName,
+    Map<String, dynamic>? launchOptions,
+    Map<String, dynamic>? contextOptions,
+    String? device,
+    String? saveStorage,
+    String? outputFile,
+    bool? handleSIGINT,
+    bool? omitCallTracking,
+    double? timeout,
+  });
+
+  /// Starts programmatic recording.
+  Future<void> startRecording({String? language, double? timeout});
+
+  /// Stops programmatic recording.
+  Future<void> stopRecording({double? timeout});
+
+  /// Enables the recorder (deprecated alias for [showRecorder]).
   Future<void> enableRecorder({
     String? language,
 
-    EnableRecorderMode? mode,
+    ShowRecorderMode? mode,
 
-    RecorderRecorderMode? recorderMode,
+    Object? recorderMode,
 
     bool? pauseOnNextStatement,
 
@@ -1024,7 +1048,7 @@ abstract interface class BrowserContext {
     bool? omitCallTracking,
   });
 
-  /// Disables the recorder.
+  /// Disables the recorder (deprecated alias for [stopRecording]).
   Future<void> disableRecorder();
 
   /// Exposes the console API to the page.
@@ -1542,9 +1566,7 @@ class BrowserContextImpl extends BrowserContextBase implements BrowserContext {
   }
 
   @override
-  Future<void> setHTTPCredentials(
-    HttpCredentials? httpCredentials,
-  ) async {
+  Future<void> setHTTPCredentials(HttpCredentials? httpCredentials) async {
     Logger.debug('setHTTPCredentials', name: 'playwright.context');
     await channel.setHTTPCredentials(
       httpCredentials: httpCredentials == null ? null : [httpCredentials],
@@ -1690,6 +1712,8 @@ class BrowserContextImpl extends BrowserContextBase implements BrowserContext {
 
     required String rpId,
 
+    int? signCount,
+
     String? userHandle,
   }) async {
     return await channel.credentialsCreate(
@@ -1700,6 +1724,8 @@ class BrowserContextImpl extends BrowserContextBase implements BrowserContext {
       publicKey: publicKey,
 
       rpId: rpId,
+
+      signCount: signCount,
 
       userHandle: userHandle,
     );
@@ -1733,6 +1759,8 @@ class BrowserContextImpl extends BrowserContextBase implements BrowserContext {
 
     required String rpId,
 
+    int? signCount,
+
     String? userHandle,
   }) async {
     return await channel.credentialsCreate(
@@ -1743,6 +1771,8 @@ class BrowserContextImpl extends BrowserContextBase implements BrowserContext {
       publicKey: publicKey,
 
       rpId: rpId,
+
+      signCount: signCount,
 
       userHandle: userHandle,
     );
@@ -1805,12 +1835,53 @@ class BrowserContextImpl extends BrowserContextBase implements BrowserContext {
   }
 
   @override
+  Future<void> showRecorder({
+    String? language,
+    ShowRecorderMode? mode,
+    bool? pauseOnNextStatement,
+    String? testIdAttributeName,
+    Map<String, dynamic>? launchOptions,
+    Map<String, dynamic>? contextOptions,
+    String? device,
+    String? saveStorage,
+    String? outputFile,
+    bool? handleSIGINT,
+    bool? omitCallTracking,
+    double? timeout,
+  }) async {
+    await channel.showRecorder(
+      language: language,
+      mode: mode,
+      pauseOnNextStatement: pauseOnNextStatement,
+      testIdAttributeName: testIdAttributeName,
+      launchOptions: launchOptions,
+      contextOptions: contextOptions,
+      device: device,
+      saveStorage: saveStorage,
+      outputFile: outputFile,
+      handleSIGINT: handleSIGINT,
+      omitCallTracking: omitCallTracking,
+      timeout: timeout,
+    );
+  }
+
+  @override
+  Future<void> startRecording({String? language, double? timeout}) async {
+    await channel.startRecording(language: language, timeout: timeout);
+  }
+
+  @override
+  Future<void> stopRecording({double? timeout}) async {
+    await channel.stopRecording(timeout: timeout);
+  }
+
+  @override
   Future<void> enableRecorder({
     String? language,
 
-    EnableRecorderMode? mode,
+    ShowRecorderMode? mode,
 
-    RecorderRecorderMode? recorderMode,
+    Object? recorderMode,
 
     bool? pauseOnNextStatement,
 
@@ -1830,12 +1901,10 @@ class BrowserContextImpl extends BrowserContextBase implements BrowserContext {
 
     bool? omitCallTracking,
   }) async {
-    await channel.enableRecorder(
+    await showRecorder(
       language: language,
 
       mode: mode,
-
-      recorderMode: recorderMode,
 
       pauseOnNextStatement: pauseOnNextStatement,
 
@@ -1859,7 +1928,7 @@ class BrowserContextImpl extends BrowserContextBase implements BrowserContext {
 
   @override
   Future<void> disableRecorder() async {
-    await channel.disableRecorder();
+    await stopRecording();
   }
 
   @override

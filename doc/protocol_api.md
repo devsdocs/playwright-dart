@@ -1,7 +1,7 @@
 # Playwright Protocol API Reference
 
-> Auto-generated from Playwright protocol **v1.63.0**.
-> Source: `.protocol_cache/1.63.0/*.yml`
+> Auto-generated from Playwright protocol **v1.64.1**.
+> Source: `.protocol_cache/1.64.1/*.yml`
 > Regenerate: `dart tool/generate_protocol_docs.dart`
 
 ## Contents
@@ -57,6 +57,20 @@
 | `tracing` | `Tracing` |
 
 **Commands**
+
+#### `addCookies`(cookies: Array<SetNetworkCookie>)
+
+*Add cookies · group: `configuration`*
+
+#### `clearCookies`(name: string?, nameRegexSource: string?, nameRegexFlags: string?, domain: string?, domainRegexSource: string?, domainRegexFlags: string?, path: string?, pathRegexSource: string?, pathRegexFlags: string?)
+
+*Clear cookies · group: `configuration`*
+
+#### `cookies`(urls: Array<string>)
+
+*Get cookies · group: `getter`*
+
+→ `cookies`: `Array<NetworkCookie>`
 
 #### `fetch`(url: string, encodedParams: string?, params: Array<NameValue>?, method: string?, headers: Array<NameValue>?, postData: binary?, jsonData: string?, formData: Array<NameValue>?, multipartData: Array<FormField>?, failOnStatusCode: boolean?, ignoreHTTPSErrors: boolean?, maxRedirects: int?, maxRetries: int?)
 
@@ -256,7 +270,7 @@
 
 → `session`: `CDPSession`
 
-#### `newContext`(...$mixin, proxy: {server: string, bypass: string?, username: string?, password: string?}?, storageState: {cookies: Array<SetNetworkCookie>?, origins: Array<SetOriginStorage>?, credentials: Array<VirtualCredential>?}?)
+#### `newContext`(...$mixin, proxy: {server: string, bypass: string?, username: string?, password: string?}?, storageState: {cookies: Array<SetNetworkCookie>?, origins: Array<SetOriginStorage>?, credentials: Array<SetVirtualCredential>?}?)
 
 *Create context*
 
@@ -360,7 +374,7 @@
 
 → `cookies`: `Array<NetworkCookie>`
 
-#### `credentialsCreate`(rpId: string, id: string?, userHandle: string?, privateKey: string?, publicKey: string?)
+#### `credentialsCreate`(rpId: string, id: string?, userHandle: string?, privateKey: string?, publicKey: string?, signCount: int?)
 
 *Create virtual credential for "{rpId}" · group: `configuration`*
 
@@ -426,7 +440,7 @@
 
 *Set offline mode*
 
-#### `setStorageState`(storageState: {cookies: Array<SetNetworkCookie>?, origins: Array<SetOriginStorage>?, credentials: Array<VirtualCredential>?}?)
+#### `setStorageState`(storageState: {cookies: Array<SetNetworkCookie>?, origins: Array<SetOriginStorage>?, credentials: Array<SetVirtualCredential>?}?)
 
 *Set storage state · group: `configuration`*
 
@@ -596,7 +610,7 @@
 
 **Commands**
 
-#### `launch`(executablePath: string?, args: Array<string>?, chromiumSandbox: boolean?, cwd: string?, env: Array<NameValue>?, acceptDownloads: ("accept" | "deny" | "internal-browser-default")?, bypassCSP: boolean?, colorScheme: ("dark" | "light" | "no-preference" | "no-override")?, extraHTTPHeaders: Array<NameValue>?, geolocation: {longitude: float, latitude: float, accuracy: float?}?, httpCredentials: Array<HttpCredentials>?, ignoreHTTPSErrors: boolean?, locale: string?, offline: boolean?, recordVideo: {dir: string?, size: {width: int, height: int}?, showActions: {$mixin: ShowActionsOptions}?}?, strictSelectors: boolean?, timezoneId: string?, tracesDir: string?, artifactsDir: string?, selectorEngines: Array<SelectorEngine>?, testIdAttributeName: string?)
+#### `launch`(executablePath: string?, args: Array<string>?, chromiumSandbox: boolean?, cwd: string?, env: Array<NameValue>?, acceptDownloads: ("accept" | "deny" | "internal-browser-default")?, bypassCSP: boolean?, colorScheme: ("dark" | "light" | "no-preference" | "no-override")?, extraHTTPHeaders: Array<NameValue>?, geolocation: {longitude: float, latitude: float, accuracy: float?}?, httpCredentials: Array<HttpCredentials>?, ignoreHTTPSErrors: boolean?, locale: string?, offline: boolean?, recordVideo: {dir: string?, size: {width: int, height: int}?, fps: int?, showActions: {$mixin: ShowActionsOptions}?}?, strictSelectors: boolean?, timezoneId: string?, tracesDir: string?, artifactsDir: string?, selectorEngines: Array<SelectorEngine>?, testIdAttributeName: string?)
 
 *Launch electron*
 
@@ -876,7 +890,7 @@
 
 *Click*
 
-#### `content`()
+#### `content`(includeShadow: boolean?)
 
 *Get content*
 
@@ -1085,6 +1099,18 @@
 #### `waitForTimeout`(waitTimeout: float)
 
 *Wait for timeout*
+
+#### `webmcpCallTool`(name: string, input: SerializedArgument)
+
+*Call WebMCP tool*
+
+→ `result`: `SerializedValue`
+
+#### `webmcpTools`()
+
+*List WebMCP tools · group: `getter`*
+
+→ `tools`: `Array<{name: string, description: string, inputSchema: json?, annotations: {readOnly: boolean?, untrustedContent: boolean?, consequential: boolean?}?}>`
 
 **Events**
 
@@ -1352,7 +1378,7 @@
 
 → `id`: `string`
 
-#### `screencastStart`(size: {width: int, height: int}?, quality: int?, sendFrames: boolean?, record: boolean?)
+#### `screencastStart`(size: {width: int, height: int}?, quality: int?, fps: int?, sendFrames: boolean?, record: boolean?)
 
 *Start screencast · group: `configuration`*
 
@@ -1581,7 +1607,7 @@
 
 *Group end*
 
-#### `tracingStart`(name: string?, snapshotDom: boolean?, snapshotAria: boolean?, snapshotScreen: boolean?, screencast: boolean?, live: boolean?)
+#### `tracingStart`(name: string?, snapshotDom: boolean?, snapshotAria: boolean?, snapshotScreen: boolean?, screencast: boolean?, coverage: boolean?, live: boolean?)
 
 *Start tracing · group: `configuration`*
 
@@ -1769,7 +1795,7 @@
 
 | Property | Type |
 |----------|------|
-| `id` | `int` |
+| `id` | `string` |
 | `stack` | `Array<StackFrame>?` |
 
 ### `CommonScreenshotOptions` *(mixin)*
@@ -1822,7 +1848,7 @@
 | `acceptDownloads` | `("accept" | "deny" | "internal-browser-default")?` |
 | `contrast` | `("no-preference" | "more" | "no-override")?` |
 | `baseURL` | `string?` |
-| `recordVideo` | `{dir: string?, size: {width: int, height: int}?, showActions: {$mixin: ShowActionsOptions}?}?` |
+| `recordVideo` | `{dir: string?, size: {width: int, height: int}?, fps: int?, showActions: {$mixin: ShowActionsOptions}?}?` |
 | `strictSelectors` | `boolean?` |
 | `serviceWorkers` | `("allow" | "block")?` |
 | `selectorEngines` | `Array<SelectorEngine>?` |
@@ -1893,7 +1919,6 @@
 | `location` | `{file: string, line: int?, column: int?}?` |
 | `title` | `string?` |
 | `internal` | `boolean?` |
-| `stepId` | `string?` |
 | `timeout` | `float?` |
 
 ### `NameValue` *(object)*
@@ -2034,7 +2059,7 @@
 
 | Property | Type |
 |----------|------|
-| `error` | `{message: string, name: string, stack: string?}?` |
+| `error` | `{message: string, name: string, stack: string?, code: string?}?` |
 | `value` | `SerializedValue?` |
 
 ### `SerializedValue` *(object)*
@@ -2083,6 +2108,17 @@
 | `indexedDB` | `Array<IndexedDBDatabase>?` |
 | `opfs` | `Array<OPFSEntry>?` |
 
+### `SetVirtualCredential` *(object)*
+
+| Property | Type |
+|----------|------|
+| `id` | `string` |
+| `rpId` | `string` |
+| `userHandle` | `string` |
+| `privateKey` | `string` |
+| `publicKey` | `string` |
+| `signCount` | `int?` |
+
 ### `ShowActionsOptions` *(mixin)*
 
 | Property | Type |
@@ -2091,6 +2127,7 @@
 | `position` | `("top-left" | "top" | "top-right" | "bottom-left" | "bottom" | "bottom-right")?` |
 | `fontSize` | `int?` |
 | `cursor` | `("none" | "pointer")?` |
+| `style` | `{point: string?, highlight: string?, title: string?}?` |
 
 ### `StackFrame` *(object)*
 
@@ -2123,6 +2160,7 @@
 | `userHandle` | `string` |
 | `privateKey` | `string` |
 | `publicKey` | `string` |
+| `signCount` | `int` |
 
 ### `WaitInfo` *(object)*
 

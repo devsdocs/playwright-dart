@@ -2091,11 +2091,41 @@ Sets WebSocket interception patterns.
 Future<void> setWebSocketInterceptionPatterns( List<BrowserContextSetWebSocketInterceptionPatternsItems> patterns, )
 ```
 
+### `showRecorder`
+
+*⚙️ Method*
+
+Shows the recorder window.
+
+```dart
+Future<void> showRecorder(
+```
+
+### `startRecording`
+
+*⚙️ Method*
+
+Starts programmatic recording.
+
+```dart
+Future<void> startRecording(
+```
+
+### `stopRecording`
+
+*⚙️ Method*
+
+Stops programmatic recording.
+
+```dart
+Future<void> stopRecording(
+```
+
 ### `enableRecorder`
 
 *⚙️ Method*
 
-Enables the recorder.
+Enables the recorder (deprecated alias for [showRecorder]).
 
 ```dart
 Future<void> enableRecorder(
@@ -2105,7 +2135,7 @@ Future<void> enableRecorder(
 
 *⚙️ Method*
 
-Disables the recorder.
+Disables the recorder (deprecated alias for [stopRecording]).
 
 ```dart
 Future<void> disableRecorder()
@@ -4717,7 +4747,7 @@ await frame.content();
 - Future&lt;String&gt;
 
 ```dart
-Future<String> content()
+Future<String> content(
 ```
 
 ### `setContent`
@@ -5528,6 +5558,26 @@ Drops files on the element matching the selector.
 
 ```dart
 Future<void> drop( String selector,
+```
+
+### `webmcpTools`
+
+*⚙️ Method*
+
+Lists WebMCP tools available in the frame.
+
+```dart
+Future<FrameWebmcpToolsResult> webmcpTools(
+```
+
+### `webmcpCallTool`
+
+*⚙️ Method*
+
+Calls a WebMCP tool in the frame.
+
+```dart
+Future<T> webmcpCallTool<T>( String name,
 ```
 
 ### `ariaSnapshotJSON`
@@ -12729,7 +12779,7 @@ await page.content();
 - Future&lt;String&gt;
 
 ```dart
-Future<String> content()
+Future<String> content(
 ```
 
 ### `setContent`
@@ -14201,6 +14251,26 @@ Starts screencasting the page.
 
 ```dart
 Future<void> screencastStart(
+```
+
+### `webmcpTools`
+
+*⚙️ Method*
+
+Lists WebMCP tools available in the main frame.
+
+```dart
+Future<FrameWebmcpToolsResult> webmcpTools(
+```
+
+### `webmcpCallTool`
+
+*⚙️ Method*
+
+Calls a WebMCP tool in the main frame.
+
+```dart
+Future<T> webmcpCallTool<T>( String name,
 ```
 
 ### `screencastStop`
@@ -19963,6 +20033,36 @@ Unix time in seconds.
 
 ```dart
 Future<APIRequestContextStorageStateResult> storageState(
+```
+
+### `addCookies`
+
+*⚙️ Method*
+
+Adds cookies into this request context.
+
+```dart
+Future<void> addCookies(List<SetNetworkCookie> cookies,
+```
+
+### `clearCookies`
+
+*⚙️ Method*
+
+Removes cookies from this request context. Currently removes all cookies if no options are specified.
+
+```dart
+Future<void> clearCookies(
+```
+
+### `cookies`
+
+*⚙️ Method*
+
+Returns cookies from this request context. If no URLs are specified, this method returns all cookies. If URLs are specified, only cookies that affect those URLs are returned.
+
+```dart
+Future<List<NetworkCookie>> cookies(
 ```
 
 ### `dispose`
