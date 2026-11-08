@@ -1342,14 +1342,21 @@ class BrowserContextImpl extends BrowserContextBase implements BrowserContext {
   Stream<Worker> get onServiceWorker {
     return onEvent
         .where((e) => e['event'] == 'serviceWorker')
-        .map((e) => e['params']['worker']);
+        .map((e) {
+          final raw = e['params']['worker'];
+          return (raw is Map ? connection.objects[raw['guid']] : raw) as Worker;
+        });
   }
 
   @override
   Stream<WebSocketRoute> get onWebSocketRoute {
     return onEvent
         .where((e) => e['event'] == 'webSocketRoute')
-        .map((e) => e['params']['webSocketRoute']);
+        .map((e) {
+          final raw = e['params']['webSocketRoute'];
+          return (raw is Map ? connection.objects[raw['guid']] : raw)
+              as WebSocketRoute;
+        });
   }
 
   @override
@@ -1372,14 +1379,20 @@ class BrowserContextImpl extends BrowserContextBase implements BrowserContext {
   Stream<Page> get onPage {
     return onEvent
         .where((e) => e['event'] == 'page')
-        .map((e) => e['params']['page']);
+        .map((e) {
+          final raw = e['params']['page'];
+          return (raw is Map ? connection.objects[raw['guid']] : raw) as Page;
+        });
   }
 
   @override
   Stream<Dialog> get onDialog {
     return onEvent
         .where((e) => e['event'] == 'dialog')
-        .map((e) => e['params']['dialog']);
+        .map((e) {
+          final raw = e['params']['dialog'];
+          return (raw is Map ? connection.objects[raw['guid']] : raw) as Dialog;
+        });
   }
 
   @override
@@ -1398,7 +1411,11 @@ class BrowserContextImpl extends BrowserContextBase implements BrowserContext {
   Stream<BindingCall> get onBindingCall {
     return onEvent
         .where((e) => e['event'] == 'bindingCall')
-        .map((e) => e['params']['binding']);
+        .map((e) {
+          final raw = e['params']['binding'];
+          return (raw is Map ? connection.objects[raw['guid']] : raw)
+              as BindingCall;
+        });
   }
 
   @override

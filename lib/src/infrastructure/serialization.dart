@@ -1,8 +1,14 @@
 import 'dart:convert';
 import '../interaction/interaction_types.dart';
 import '../generated/channels.dart';
+import 'channel_owner.dart';
 
-dynamic parseSerializedValue(SerializedValue value) {
+dynamic parseSerializedValue(
+  SerializedValue value, [
+  Map<int, dynamic>? refs,
+]) {
+  final refMap = refs ?? <int, dynamic>{};
+  if (value.ref != null) return refMap[value.ref!];
   if (value.n != null) return value.n;
   if (value.b != null) return value.b;
   if (value.s != null) return value.s;
@@ -31,12 +37,22 @@ dynamic parseSerializedValue(SerializedValue value) {
     }
   }
   if (value.a != null) {
-    return value.a!.map((e) => parseSerializedValue(e)).toList();
+    final result = <dynamic>[];
+    if (value.id != null) {
+      refMap[value.id!] = result;
+    }
+    for (final e in value.a!) {
+      result.add(parseSerializedValue(e, refMap));
+    }
+    return result;
   }
   if (value.o != null) {
     final result = <String, dynamic>{};
+    if (value.id != null) {
+      refMap[value.id!] = result;
+    }
     for (final entry in value.o!) {
-      result[entry.k] = parseSerializedValue(entry.v);
+      result[entry.k] = parseSerializedValue(entry.v, refMap);
     }
     return result;
   }
@@ -55,10 +71,24 @@ T castEvaluateResult<T>(dynamic value) {
 }
 
 SerializedArgument serializeArgument(dynamic value) {
-  return SerializedArgument(value: serializeValue(value), handles: []);
+  final handles = <ChannelOwner>[];
+  return SerializedArgument(
+    value: serializeValue(value, handles),
+    handles: handles,
+  );
 }
 
-SerializedValue serializeValue(dynamic value) {
+SerializedValue serializeValue(
+  dynamic value, [
+  List<ChannelOwner>? handles,
+  Map<Object, int>? visited,
+]) {
+  if (value is ChannelOwner) {
+    final list = handles ?? <ChannelOwner>[];
+    final index = list.length;
+    list.add(value);
+    return SerializedValue(h: index);
+  }
   if (value == null) return SerializedValue(v: V.undefined);
   if (value is int) return SerializedValue(n: value.toDouble());
   if (value is double) {
@@ -88,13 +118,35 @@ SerializedValue serializeValue(dynamic value) {
     );
   }
   if (value is List) {
-    return SerializedValue(a: value.map((e) => serializeValue(e)).toList());
+    final seen = visited ?? Map<Object, int>.identity();
+    final existingId = seen[value];
+    if (existingId != null) {
+      return SerializedValue(ref: existingId);
+    }
+    final id = seen.length + 1;
+    seen[value] = id;
+    return SerializedValue(
+      id: id,
+      a: value.map((e) => serializeValue(e, handles, seen)).toList(),
+    );
   }
-  if (value is Map<String, dynamic>) {
+  if (value is Map) {
+    final seen = visited ?? Map<Object, int>.identity();
+    final existingId = seen[value];
+    if (existingId != null) {
+      return SerializedValue(ref: existingId);
+    }
+    final id = seen.length + 1;
+    seen[value] = id;
     final objects = value.entries
-        .map((e) => SerializedValueOItems(k: e.key, v: serializeValue(e.value)))
+        .map(
+          (e) => SerializedValueOItems(
+            k: e.key.toString(),
+            v: serializeValue(e.value, handles, seen),
+          ),
+        )
         .toList();
-    return SerializedValue(o: objects);
+    return SerializedValue(id: id, o: objects);
   }
   return SerializedValue(v: V.undefined);
 }

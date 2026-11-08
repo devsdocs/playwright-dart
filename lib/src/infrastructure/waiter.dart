@@ -23,7 +23,7 @@ class Waiter<T> {
   final String _event; // ignore: unused_field — kept for tracing/future use
 
   final List<void Function()> _disposeCallbacks = [];
-  final List<Future<T>> _rejectFutures = [];
+  final List<Future<Never>> _rejectFutures = [];
   PlaywrightError? _immediateError;
 
   Waiter(this._channelOwner, this._event);
@@ -39,11 +39,15 @@ class Waiter<T> {
   /// Pass 0 to disable the timeout.
   void rejectOnTimeout(double timeoutMs, String message) {
     if (timeoutMs <= 0) return;
-    final future = Future<T>.delayed(
-      Duration(milliseconds: timeoutMs.toInt()),
-      () => throw TimeoutError(message),
-    );
-    _rejectFutures.add(future);
+    final completer = Completer<Never>();
+    completer.future.ignore();
+    final timer = Timer(Duration(milliseconds: timeoutMs.toInt()), () {
+      if (!completer.isCompleted) {
+        completer.completeError(TimeoutError(message));
+      }
+    });
+    _rejectFutures.add(completer.future);
+    _disposeCallbacks.add(timer.cancel);
   }
 
   /// Rejects the waiter when [event] fires on [emitter].
@@ -54,7 +58,8 @@ class Waiter<T> {
     bool Function(dynamic)? predicate,
   ]) {
     late StreamSubscription<dynamic> sub;
-    final completer = Completer<T>();
+    final completer = Completer<Never>();
+    completer.future.ignore();
     sub = emitter.onEvent
         .where(
           (e) =>
@@ -107,7 +112,7 @@ class Waiter<T> {
   Future<R> waitForPromise<R>(Future<R> promise) async {
     if (_immediateError != null) throw _immediateError!;
     try {
-      return await Future.any([promise, ..._rejectFutures.cast<Future<R>>()]);
+      return await Future.any<R>([promise, ..._rejectFutures]);
     } finally {
       dispose();
     }

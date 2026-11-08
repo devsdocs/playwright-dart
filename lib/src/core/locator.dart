@@ -319,10 +319,12 @@ class Locator {
   /// **Returns**
   /// - [String]?
   String? description() {
-    final match = RegExp(r'internal:describe=(.+)$').firstMatch(selector);
-    if (match == null) return null;
+    final matches = RegExp(
+      r'internal:describe=("(?:[^"\\]|\\.)*"|.+?)(?:\s*>>\s*|$)',
+    ).allMatches(selector);
+    if (matches.isEmpty) return null;
     try {
-      final raw = match.group(1)!;
+      final raw = matches.last.group(1)!;
       return jsonDecode(raw) as String?;
     } catch (_) {
       return null;

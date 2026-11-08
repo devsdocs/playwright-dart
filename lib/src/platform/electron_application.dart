@@ -45,11 +45,14 @@ class ElectronApplicationImpl extends ElectronApplicationBase
   Stream<ConsoleMessage> get onConsole {
     return onEvent
         .where((e) => e['event'] == 'console')
-        .map(
-          (e) =>
-              connection.objects[e['params'][r'$mixin']['guid']]
-                  as ConsoleMessage,
-        );
+        .map((e) {
+          final params = e['params'] as Map<String, dynamic>;
+          final mixin = params[r'$mixin'];
+          return ConsoleMessage.fromJson(
+            mixin is Map<String, dynamic> ? mixin : params,
+            connection: connection,
+          );
+        });
   }
 
   @override

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:archive/archive_io.dart';
@@ -7,18 +8,44 @@ import 'package:path/path.dart' as p;
 
 import '../utils/version.dart';
 
+final Map<String, Future<void>> _inProcessLocks = {};
+
 Future<T> _withLock<T>(String lockPath, Future<T> Function() action) async {
-  final file = File(lockPath);
-  if (!file.existsSync()) {
-    file.createSync(recursive: true);
+  final normalizedPath = p.normalize(p.absolute(lockPath));
+  while (_inProcessLocks.containsKey(normalizedPath)) {
+    await _inProcessLocks[normalizedPath];
   }
-  final raf = file.openSync(mode: FileMode.write);
+  final completer = Completer<void>();
+  _inProcessLocks[normalizedPath] = completer.future;
+
   try {
-    await raf.lock(FileLock.exclusive);
-    return await action();
+    final file = File(lockPath);
+    if (!file.existsSync()) {
+      file.createSync(recursive: true);
+    }
+    final raf = file.openSync(mode: FileMode.append);
+    var locked = false;
+    try {
+      while (!locked) {
+        try {
+          await raf.lock(FileLock.exclusive);
+          locked = true;
+        } on FileSystemException {
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        }
+      }
+      return await action();
+    } finally {
+      if (locked) {
+        try {
+          raf.unlockSync();
+        } catch (_) {}
+      }
+      raf.closeSync();
+    }
   } finally {
-    raf.unlockSync();
-    raf.closeSync();
+    _inProcessLocks.remove(normalizedPath);
+    completer.complete();
   }
 }
 
@@ -209,7 +236,9 @@ Future<void> ensureBrowsersInstalled({
   ProcessResult Function(String, List<String>)? processRunSync,
   String? driverDirOverride,
 }) async {
-  final driverDirPath = driverDirOverride ?? await downloadDriver();
+  final driverDirPath =
+      driverDirOverride ??
+      await downloadDriver(processRunSync: processRunSync);
 
   return _withLock(p.join(driverDirPath, '.install.lock'), () async {
     final runSync = processRunSync ?? Process.runSync;

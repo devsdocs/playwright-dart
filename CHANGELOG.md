@@ -1,3 +1,15 @@
+## 3.14.1
+
+- **Fix**: Fixed double-deserialization of `ChannelOwner` results in `Request.response()`, `ElementHandle.getProperty()`, `Frame.evaluateExpressionHandle()`, `Frame.frameElement()`, and `Worker.evaluateHandle()`.
+- **Fix**: Fixed `NoSuchMethodError` in `Request.allHeaders()` and `ElementHandle.getProperties()` by reading typed `NameValue` and property items directly instead of indexing as `Map`.
+- **Fix**: Fixed `TypeError` when `Frame.textContent()` or `ElementHandle.textContent()` receives `null` by defaulting to `''`.
+- **Fix**: Resolved wire GUID references in `Browser.onContext`, `BrowserContext` (`onServiceWorker`, `onWebSocketRoute`, `onPage`, `onDialog`, `onBindingCall`), and `Page` (`onWebSocketRoute`, `onBindingCall`), and deserialized `ConsoleMessage` in `Worker.onConsole` and `ElectronApplication.onConsole`.
+- **Fix**: Fixed file lock contention (`FileSystemException`) in `driver_downloader.dart` (`_withLock`) with in-process lock queuing and retry polling, forwarded `processRunSync` in `ensureBrowsersInstalled()`, and skipped browser installation checks on non-stdio mock transports in `BrowserType.launch()` and `BrowserType.launchPersistentContext()`.
+- **Fix**: Fixed `Waiter.waitForPromise<R>()` cross-type cast error when `R != T` and cancelled timeout `Timer`s on disposal to prevent timer leaks and unhandled `TimeoutError`s.
+- **Fix**: Added safe glob-to-regex matching (`**`, `*`) in `StringRouteMatcher.matches()`, defaulted `Page` network event waits to `defaultTimeout`, and threw `TimeoutError` on navigation, load-state, URL, and network wait timeouts.
+- **Fix**: Added `ChannelOwner` handle serialization (`h` index + `handles` list), untyped `Map` support, and circular object/array graph tracking (`id`/`ref`) in `serializeArgument()`, `serializeValue()`, and `parseSerializedValue()`.
+- **Fix**: Fixed `Page.routeWebSocket()` overwriting previously registered interception patterns, preserved `Locator.description()` across chained sub-locators, closed owned contexts in `Page.close()` for pages created via `Browser.newPage()`, closed remote connection on `Browser.onClose` in `BrowserType.connect()`, and registered persistent contexts with `Selectors`.
+
 ## 3.14.0
 
 - **Breaking**: Updated Playwright protocol from v1.63.0 to v1.64.1, including updated commands, parameters, and generated types (`SetVirtualCredential`, `ShowRecorderMode`, `ClientSideCallMetadata.id` as `String`).

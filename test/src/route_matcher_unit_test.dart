@@ -20,9 +20,20 @@ void main() {
       });
 
       test('should handle glob patterns', () {
-        final matcher = RouteMatcher.string('**/api/**');
-        expect(matcher, isA<StringRouteMatcher>());
-        expect((matcher as StringRouteMatcher).glob, equals('**/api/**'));
+        final matcher = RouteMatcher.string('**/api/**') as StringRouteMatcher;
+        expect(matcher.glob, equals('**/api/**'));
+        expect(matcher.matches('https://example.com/api/v1/users'), isTrue);
+        expect(matcher.matches('https://example.com/home'), isFalse);
+      });
+
+      test('matches handles single star and substring patterns safely', () {
+        final extMatcher = RouteMatcher.string('*.png') as StringRouteMatcher;
+        expect(extMatcher.matches('https://example.com/logo.png'), isTrue);
+        expect(extMatcher.matches('https://example.com/logo.jpg'), isFalse);
+
+        final subMatcher =
+            RouteMatcher.string('/api/users') as StringRouteMatcher;
+        expect(subMatcher.matches('https://example.com/api/users/1'), isTrue);
       });
     });
 

@@ -1416,21 +1416,15 @@ class ElementHandleImpl extends ElementHandleBase
   @override
   Future<JSHandle<Object?>> getProperty(String name) async {
     final result = await channel.getProperty(name: name);
-    return ChannelOwner.from<JSHandleImpl>(
-      connection,
-      result.handle as Map<String, dynamic>,
-    );
+    return result.handle as JSHandle<Object?>;
   }
 
   @override
   Future<Map<String, JSHandle<Object?>>> getProperties() async {
     final result = await channel.getPropertyList();
     final map = <String, JSHandle<Object?>>{};
-    for (final property in result.properties as List) {
-      map[property['name'] as String] = ChannelOwner.from<JSHandleImpl>(
-        connection,
-        property['value'] as Map<String, dynamic>,
-      );
+    for (final property in result.properties) {
+      map[property.name] = property.value as JSHandle<Object?>;
     }
     return map;
   }
@@ -1661,7 +1655,7 @@ class ElementHandleImpl extends ElementHandleBase
   @override
   Future<String> textContent() async {
     final result = await channel.textContent();
-    return result.value as String;
+    return result.value ?? '';
   }
 
   @override

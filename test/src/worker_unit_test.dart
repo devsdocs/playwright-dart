@@ -102,16 +102,11 @@ void main() {
 
     // ── evaluateHandle ───────────────────────────────────────────────────────
 
-    test('evaluateHandle sends evaluateExpressionHandle', () async {
+    test('evaluateHandle sends evaluateExpressionHandle and returns JSHandle', () async {
       final worker = testConn.getObject('Worker_1') as WorkerImpl;
 
-      // evaluateHandle contains a double-resolution bug in the impl (it casts
-      // result.handle — already a JSHandleBase — back to Map), so we only
-      // verify the outgoing channel message here.
-      try {
-        await worker.evaluateHandle('() => window');
-      } catch (_) {}
-      // Regardless of the cast error, the message was sent.
+      final handle = await worker.evaluateHandle('() => window');
+      expect(handle, isNotNull);
       expect(
         testConn.transport.sentMessages.any(
           (m) => m['method'] == 'evaluateExpressionHandle',
@@ -134,10 +129,8 @@ void main() {
 
     test('evaluateExpressionHandle is an alias for evaluateHandle', () async {
       final worker = testConn.getObject('Worker_1') as WorkerImpl;
-      // Same double-resolution bug as evaluateHandle; just verify wire message.
-      try {
-        await worker.evaluateExpressionHandle('() => document');
-      } catch (_) {}
+      final handle = await worker.evaluateExpressionHandle('() => document');
+      expect(handle, isNotNull);
 
       expect(
         testConn.transport.sentMessages.any(

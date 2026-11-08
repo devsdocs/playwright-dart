@@ -121,5 +121,36 @@ void main() {
         dir.deleteSync(recursive: true);
       }
     });
+
+    test('handles concurrent calls on same lock file without FileSystemException', () async {
+      final dir = Directory.systemTemp.createTempSync(
+        'playwright_test_concurrent_lock',
+      );
+      try {
+        var installCount = 0;
+        ProcessResult runner(String exe, List<String> args) {
+          if (args.contains('install')) {
+            installCount++;
+          }
+          return ProcessResult(0, 0, '', '');
+        }
+
+        await Future.wait([
+          ensureBrowsersInstalled(
+            driverDirOverride: dir.path,
+            processRunSync: runner,
+          ),
+          ensureBrowsersInstalled(
+            driverDirOverride: dir.path,
+            processRunSync: runner,
+          ),
+        ]);
+
+        expect(installCount, equals(1));
+        expect(File('${dir.path}/.browsers-installed').existsSync(), isTrue);
+      } finally {
+        dir.deleteSync(recursive: true);
+      }
+    });
   });
 }

@@ -144,5 +144,16 @@ void main() {
         ),
       );
     });
+
+    test('waitForPromise supports different return type R != T and cancels timeout timer', () async {
+      final waiter = Waiter<void>(dummyOwner, 'some_event');
+      waiter.rejectOnTimeout(50, 'Should be cancelled');
+
+      final result = await waiter.waitForPromise<int>(Future.value(42));
+      expect(result, equals(42));
+
+      // Wait past timeout to ensure cancelled timer does not throw unhandled error
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+    });
   });
 }

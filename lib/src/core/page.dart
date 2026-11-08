@@ -22,6 +22,7 @@ import 'dart:typed_data';
 import 'pdf_format.dart';
 
 import 'browser_context.dart';
+import '../infrastructure/playwright_errors.dart';
 
 import '../generated/channels.dart' as channels;
 
@@ -4044,7 +4045,11 @@ class PageImpl extends PageBase implements Page {
   Stream<WebSocketRoute> get onWebSocketRoute {
     return onEvent
         .where((e) => e['event'] == 'webSocketRoute')
-        .map((e) => e['params']['webSocketRoute']);
+        .map((e) {
+          final raw = e['params']['webSocketRoute'];
+          return (raw is Map ? connection.objects[raw['guid']] : raw)
+              as WebSocketRoute;
+        });
   }
 
   @override
@@ -4095,8 +4100,14 @@ class PageImpl extends PageBase implements Page {
   Stream<BindingCall> get onBindingCall {
     return onEvent
         .where((e) => e['event'] == 'bindingCall')
-        .map((e) => e['params']['binding']);
+        .map((e) {
+          final raw = e['params']['binding'];
+          return (raw is Map ? connection.objects[raw['guid']] : raw)
+              as BindingCall;
+        });
   }
+
+  BrowserContext? ownedContext;
 
   @override
   late final Keyboard keyboard;
@@ -4405,15 +4416,16 @@ class PageImpl extends PageBase implements Page {
     RouteMatcher urlOrPredicate, {
     double? timeout,
   }) async {
-    final timeoutDuration = Duration(milliseconds: timeout?.toInt() ?? 30000);
+    final timeoutDuration = Duration(
+      milliseconds: (timeout ?? defaultTimeout).toInt(),
+    );
 
     return await stream
         .firstWhere((event) {
           if (urlOrPredicate is StringRouteMatcher) {
             final url = (event as dynamic).url as String;
 
-            return url.contains(urlOrPredicate.glob) ||
-                RegExp(urlOrPredicate.glob).hasMatch(url);
+            return urlOrPredicate.matches(url);
           } else if (urlOrPredicate is RegExpRouteMatcher) {
             final url = (event as dynamic).url as String;
 
@@ -4432,7 +4444,7 @@ class PageImpl extends PageBase implements Page {
         })
         .timeout(
           timeoutDuration,
-          onTimeout: () => throw Exception(
+          onTimeout: () => throw TimeoutError(
             'Timeout ${timeoutDuration.inMilliseconds}ms exceeded',
           ),
         );
@@ -4868,6 +4880,9 @@ class PageImpl extends PageBase implements Page {
       await channel.runBeforeUnload();
     } else {
       await channel.close(reason: reason);
+      if (ownedContext != null) {
+        await ownedContext!.close(reason: reason);
+      }
     }
   }
 
@@ -5474,16 +5489,16 @@ class PageImpl extends PageBase implements Page {
       }
     });
 
-    // Enable WebSocket interception for this pattern.
-    final pattern = _urlToPattern(url);
-    await channel.setWebSocketInterceptionPatterns(patterns: [pattern]);
+    // Enable WebSocket interception for all registered patterns.
+    final patterns = _webSocketHandlers.keys.map(_urlToPattern).toList();
+    await channel.setWebSocketInterceptionPatterns(patterns: patterns);
   }
 
   bool _matchesPattern(String url, Pattern pattern) {
     if (pattern is RegExp) {
       return pattern.hasMatch(url);
     } else {
-      return url.contains(pattern as String);
+      return StringRouteMatcher(pattern as String).matches(url);
     }
   }
 

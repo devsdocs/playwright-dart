@@ -37,6 +37,25 @@ abstract class RouteMatcher {
 class StringRouteMatcher extends RouteMatcher {
   final String glob;
   const StringRouteMatcher(this.glob);
+
+  bool matches(String url) {
+    if (glob == '**/*' || glob == '*') return true;
+    if (glob.contains('*')) {
+      final regexPattern = glob
+          .replaceAllMapped(RegExp(r'[.+?^${}()|[\]\\]'), (m) => '\\${m[0]}')
+          .replaceAll('**', '\x00')
+          .replaceAll('*', '[^/]*')
+          .replaceAll('\x00', '.*');
+      return RegExp('^$regexPattern\$').hasMatch(url) ||
+          RegExp(regexPattern).hasMatch(url);
+    }
+    if (url.contains(glob)) return true;
+    try {
+      return RegExp(glob).hasMatch(url);
+    } catch (_) {
+      return false;
+    }
+  }
 }
 
 class RegExpRouteMatcher extends RouteMatcher {

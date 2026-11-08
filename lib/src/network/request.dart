@@ -2,8 +2,6 @@ import 'response.dart';
 
 import 'dart:convert';
 
-import '../infrastructure/channel_owner.dart';
-
 import '../generated/channels.dart';
 
 import '../core/frame.dart';
@@ -498,23 +496,15 @@ class RequestImpl extends RequestBase implements Request {
   @override
   Future<Response?> response() async {
     final result = await channel.response();
-
-    final resp = result.response;
-
-    if (resp == null) return null;
-
-    return ChannelOwner.from(connection, resp as Map<String, dynamic>);
+    return result.response as Response?;
   }
 
   @override
   Future<Map<String, String>> allHeaders() async {
     final result = await channel.rawRequestHeaders();
 
-    final headers = result.headers as List;
-
     return {
-      for (final h in headers)
-        (h['name'] as String).toLowerCase(): h['value'] as String,
+      for (final h in result.headers) h.name.toLowerCase(): h.value,
     };
   }
 

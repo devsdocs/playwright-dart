@@ -683,7 +683,9 @@ class BrowserTypeImpl extends BrowserTypeBase implements BrowserType {
 
   @override
   Future<Browser> launch({LaunchOptions? options, double? slowMo}) async {
-    await ensureBrowsersInstalled();
+    if (connection.transport is StdioTransport) {
+      await ensureBrowsersInstalled();
+    }
 
     Logger.info('Launching $name browser...');
     final result = await super.channel.launch(
@@ -707,7 +709,9 @@ class BrowserTypeImpl extends BrowserTypeBase implements BrowserType {
 
     double? slowMo,
   }) async {
-    await ensureBrowsersInstalled();
+    if (connection.transport is StdioTransport) {
+      await ensureBrowsersInstalled();
+    }
 
     Logger.info('Launching $name persistent context at "$userDataDir"...');
     final result = await super.channel.launchPersistentContext(
@@ -720,8 +724,14 @@ class BrowserTypeImpl extends BrowserTypeBase implements BrowserType {
       slowMo: slowMo,
     );
 
+    final context = result.context as BrowserContext;
+    final playwright =
+        connection.objects.values.whereType<Playwright>().firstOrNull;
+    if (playwright != null) {
+      await playwright.selectors.addContext(context);
+    }
     Logger.info('$name persistent context launched.');
-    return result.context as BrowserContext;
+    return context;
   }
 
   // We are missing the Worker wrapper for now, but we can implement the method returning ChannelOwner
@@ -841,8 +851,7 @@ class BrowserTypeImpl extends BrowserTypeBase implements BrowserType {
 
     Logger.info('Connected to browser.');
     // When browser is disconnected, close the remote connection
-
-    // For now we just return the browser
+    browser.onClose.listen((_) => remoteConnection.close());
 
     return browser;
   }

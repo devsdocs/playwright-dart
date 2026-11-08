@@ -68,7 +68,7 @@ Or by manually installing the packages via `apt-get` as indicated in the error m
 
 ```yaml
 dependencies:
-  playwright_dart: ^3.14.0
+  playwright_dart: ^3.14.1
 ```
 
 ## Quick Start

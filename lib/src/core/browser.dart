@@ -818,7 +818,11 @@ class BrowserImpl extends BrowserBase implements Browser {
   Stream<BrowserContext> get onContext {
     return onEvent
         .where((e) => e['event'] == 'context')
-        .map((e) => e['params']['context']);
+        .map((e) {
+          final raw = e['params']['context'];
+          return (raw is Map ? connection.objects[raw['guid']] : raw)
+              as BrowserContext;
+        });
   }
 
   BrowserImpl(
@@ -1023,6 +1027,10 @@ class BrowserImpl extends BrowserBase implements Browser {
     Logger.debug('newPage', name: 'playwright.browser');
     final context = await newContext();
 
-    return await context.newPage();
+    final page = await context.newPage();
+    if (page is PageImpl) {
+      page.ownedContext = context;
+    }
+    return page;
   }
 }

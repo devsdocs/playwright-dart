@@ -3,6 +3,7 @@ import 'route_matcher.dart';
 import '../interaction/element_handle.dart';
 
 import '../infrastructure/channel_owner.dart';
+import '../infrastructure/playwright_errors.dart';
 
 import 'frame_locator.dart';
 
@@ -2900,7 +2901,7 @@ class FrameImpl extends FrameBase implements Frame {
       strict: strict,
     );
 
-    return result.value as String;
+    return result.value ?? '';
   }
 
   @override
@@ -2962,7 +2963,7 @@ class FrameImpl extends FrameBase implements Frame {
         .timeout(
           timeoutDuration,
 
-          onTimeout: () => throw Exception(
+          onTimeout: () => throw TimeoutError(
             'Timeout ${timeoutDuration.inMilliseconds}ms exceeded while waiting for $state',
           ),
         );
@@ -2982,8 +2983,7 @@ class FrameImpl extends FrameBase implements Frame {
 
     bool matches(String currentUrl) {
       if (urlOrPredicate is StringRouteMatcher) {
-        return currentUrl.contains(urlOrPredicate.glob) ||
-            RegExp(urlOrPredicate.glob).hasMatch(currentUrl);
+        return urlOrPredicate.matches(currentUrl);
       } else if (urlOrPredicate is RegExpRouteMatcher) {
         return urlOrPredicate.regex.hasMatch(currentUrl);
       } else if (urlOrPredicate is FunctionRouteMatcher) {
@@ -3019,7 +3019,7 @@ class FrameImpl extends FrameBase implements Frame {
         .timeout(
           timeoutDuration,
 
-          onTimeout: () => throw Exception(
+          onTimeout: () => throw TimeoutError(
             'Timeout ${timeoutDuration.inMilliseconds}ms exceeded while waiting for url $urlOrPredicate',
           ),
         );
@@ -3051,7 +3051,7 @@ class FrameImpl extends FrameBase implements Frame {
           .timeout(
             timeoutDuration,
 
-            onTimeout: () => throw Exception(
+            onTimeout: () => throw TimeoutError(
               'Timeout ${timeoutDuration.inMilliseconds}ms exceeded while waiting for navigation',
             ),
           );
@@ -3957,18 +3957,14 @@ class FrameImpl extends FrameBase implements Frame {
       arg: serializeArgument(arg),
     );
 
-    return ChannelOwner.from(connection, result.handle as Map<String, dynamic>);
+    return result.handle as JSHandle;
   }
 
   @override
   Future<ElementHandle> frameElement() async {
     final result = await channel.frameElement();
 
-    return ChannelOwner.from(
-      connection,
-
-      result.element as Map<String, dynamic>,
-    );
+    return result.element as ElementHandle;
   }
 
   @override

@@ -268,6 +268,33 @@ void main() {
       final arg = serializeArgument('test');
       expect(arg.value.s, equals('test'));
     });
+
+    test('serializes untyped Map with non-String keys', () {
+      final Map<dynamic, dynamic> map = {1: 'one', 'two': 2};
+      final arg = serializeArgument(map);
+      expect(arg.value.o, isNotNull);
+      expect(arg.value.o!.map((e) => e.k), containsAll(['1', 'two']));
+    });
+
+    test('serializes and parses circular Map and List references via id/ref', () {
+      final map = <String, dynamic>{'name': 'root'};
+      map['self'] = map;
+      final list = <dynamic>[1];
+      list.add(list);
+      map['list'] = list;
+
+      final sv = serializeValue(map);
+      expect(sv.id, equals(1));
+      final selfEntry = sv.o!.firstWhere((e) => e.k == 'self');
+      expect(selfEntry.v.ref, equals(1));
+
+      final parsed = parseSerializedValue(sv) as Map<String, dynamic>;
+      expect(parsed['name'], equals('root'));
+      expect(identical(parsed['self'], parsed), isTrue);
+      final parsedList = parsed['list'] as List<dynamic>;
+      expect(parsedList[0], equals(1.0));
+      expect(identical(parsedList[1], parsedList), isTrue);
+    });
   });
 
   group('roundtrip serializeValue → parseSerializedValue', () {
