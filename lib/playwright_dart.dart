@@ -54,6 +54,7 @@ export 'src/network/websocket_route.dart';
 
 // Utilities
 export 'src/utils/tracing.dart';
+export 'src/utils/logger.dart' show LogLevel;
 export 'src/utils/cdp_session.dart';
 export 'src/interaction/dialog.dart';
 export 'src/utils/console_message.dart';
