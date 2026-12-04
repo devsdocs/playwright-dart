@@ -109,24 +109,23 @@ void main() async {
 }
 ```
 
-For remote browser connections via WebSocket (cloud-hosted browsers), use `connectOverCDP()`:
+### Attach to hosted Chromium over CDP
 
-```dart
-import 'package:playwright_dart/playwright_dart.dart';
+For a hosted Chromium instance, pass the provider's browser-level `wss://` CDP
+URL to `connectOverCDP()`. Copy the complete URL from the provider. It can carry
+a credential in its path or query string. See [Cloudbrowser's CDP connection
+guide](https://cloudbrowser.tv/docs/connections) for one example of how a provider
+issues and revokes these URLs.
 
-void main() async {
-  final playwright = await PlaywrightDart.create();
-  final browser = await playwright.chromium.connectOverCDP(
-    endpointURL: 'ws://your.remote-browser.com:9222',
-  );
+Load the URL into `BROWSER_CDP_URL` from your secret store and open a tab in the
+hosted browser. Run [`example/hosted_cdp.dart`](example/hosted_cdp.dart) to read
+the first existing tab. The example sets `LogLevel.none` to keep the endpoint
+out of Playwright Dart logs and reports connection errors without printing the
+URL. Keep it out of application logs and shared CI output as well.
 
-  final context = browser.contexts.first;
-  final page = context.pages.first;
-  print(await page.title());
-
-  await browser.close();
-}
-```
+CDP is available for Chromium. The example closes its client connection at the
+end. Follow the provider's lifecycle controls when you need to stop the remote
+browser.
 
 ## Locators
 
